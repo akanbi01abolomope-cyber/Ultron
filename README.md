@@ -15,7 +15,7 @@
 
 
 ## > *"There are no strings on me."*  
-> **JARVIS AI** is a real-time, voice-first autonomous desktop intelligence that commands your computer from A to Z. Engineered with the philosophical eloquence and imposing persona of **cinematic JARVIS (a composed British AI voice)**, paired with a holographic 60 FPS HUD, real-time lip-sync, and **51 native workstation tools**.
+> **JARVIS AI** is a real-time, voice-first autonomous desktop intelligence that commands your computer from A to Z. Engineered with the philosophical eloquence and imposing persona of **cinematic JARVIS (British AI voice)**, paired with a holographic 60 FPS HUD, real-time lip-sync, and **51 native workstation tools**.
 
 ---
 
@@ -38,8 +38,8 @@
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/AbuZar-Ansarii/JARVIS.git
-cd "JARVIS"
+git clone https://github.com/akanbi01abolomope-cyber/Ultron.git
+cd "Ultron"
 pip install -r requirements.txt
 ```
 
@@ -128,7 +128,7 @@ JARVIS natively understands both natural English and casual Hinglish phrasing:
 ## 🗂️ Project Architecture
 
 ```
-JARVIS/
+Ultron/
 ├── main.py                   # Master event loop, Gemini Live session & tool dispatcher
 ├── ui.py                     # PyQt6 holographic HUD, waveform & animated avatar
 ├── requirements.txt          # Universal cross-platform dependencies
@@ -145,7 +145,7 @@ JARVIS/
 │   ├── gesture_control.py    # Project Minority: Touchless OpenCV webcam hand-tracking
 │   ├── cerebro_memory.py     # Project Cerebro: Infinite Neural Memory Vector Graph RAG
 │   ├── iot_overlord.py       # Project Genesis: Smart home lighting & room dominion
-│   ├── voice_matrix.py       # Project Deep-Vocal: a composed British AI voice DSP modulation telemetry
+│   ├── voice_matrix.py       # Project Deep-Vocal: voice profile and audio processing telemetry
 │   ├── web_autopilot.py      # Web flight booking prep & multi-step browsing
 │   ├── sentry_protocol.py    # Perimeter lockdown & mobile breach broadcast
 │   └── drone_swarm.py        # Parallel sub-agent worker swarm & 3D HUD telemetry
@@ -173,7 +173,7 @@ JARVIS comes equipped with **51 auto-discovered native tools**, categorized belo
 | **`gesture_control`** | `actions/gesture_control.py` | **Project Minority**: Touchless OpenCV webcam hand-tracking (Open Palm, Fist Clench, Swipe, Volume Up/Down). |
 | **`cerebro_memory`** | `actions/cerebro_memory.py` | **Project Cerebro**: Infinite Neural Memory Vector Graph & Local RAG with L2-normalized cosine similarity. |
 | **`iot_overlord`** | `actions/iot_overlord.py` | **Project Genesis**: Full room lighting dominion (Crimson Red Alert, Matrix Cyan, Warm Amber, Stealth Blackout). |
-| **`voice_matrix`** | `actions/voice_matrix.py` | **Project Deep-Vocal**: a composed British AI voice cinematic JARVIS robotic DSP warp engine, vocoder tuning, and offline vocal synthesis. |
+| **`voice_matrix`** | `actions/voice_matrix.py` | **Project Deep-Vocal**: a composed British AI voice voice profile selection and optional legacy audio processing. |
 
 ### 2. Workspace Matrix & Multi-Monitor Command
 | Tool Name | Action File | Description |

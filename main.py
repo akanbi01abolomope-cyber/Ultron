@@ -305,7 +305,7 @@ def _load_system_prompt() -> str:
         return PROMPT_PATH.read_text(encoding="utf-8")
     except Exception:
         return (
-            "You are Ultron, an advanced autonomous AI assistant. "
+            "You are JARVIS, an advanced autonomous AI assistant. "
             "Be concise, direct, and always use the provided tools to complete tasks. "
             "Never simulate or guess results — always call the appropriate tool."
         )
@@ -543,7 +543,7 @@ def _keep_context_of(exc: BaseException) -> bool:
 class JarvisLive:
     def __init__(self, ui: JarvisUI):
         self.ui             = ui
-        self._asst_name     = "Ultron"   # updated each session from config
+        self._asst_name     = "JARVIS"   # updated each session from config
         self.session              = None
         self.audio_in_queue       = None
         self.out_queue            = None
@@ -695,11 +695,11 @@ class JarvisLive:
             )
             self._screen_hotkey.start()
         except Exception as e:
-            print(f"[Ultron] Screen Mind-Reader hotkey hook unavailable: {e}")
+            print(f"[JARVIS] Screen Mind-Reader hotkey hook unavailable: {e}")
 
     def _on_screen_mind_read_hotkey(self) -> None:
         """Triggered globally via Ctrl+Alt+S to proactively analyze the active screen."""
-        print("[Ultron] 🧠 Global hotkey Ctrl+Alt+S pressed: Omni-Vision Screen Mind-Reader engaged.")
+        print("[JARVIS] 🧠 Global hotkey Ctrl+Alt+S pressed: Omni-Vision Screen Mind-Reader engaged.")
         self.ui.write_log("SYS: Omni-Vision Screen Mind-Reader engaged via [Ctrl+Alt+S].")
         import threading
         def _execute_mind_reader():
@@ -710,27 +710,27 @@ class JarvisLive:
                     player=self.ui,
                     speak=self.speak,
                 )
-                print(f"[Ultron] Screen Mind-Reader completed: {str(res)[:100]}")
+                print(f"[JARVIS] Screen Mind-Reader completed: {str(res)[:100]}")
             except Exception as ex:
-                print(f"[Ultron] Screen Mind-Reader fault: {ex}")
+                print(f"[JARVIS] Screen Mind-Reader fault: {ex}")
         threading.Thread(target=_execute_mind_reader, daemon=True).start()
 
     def _build_full_system_prompt(self) -> tuple[str, list]:
         """
         Builds the unified system instruction containing:
         - Current time & date
-        - Ultron Identity & Boss address
+        - JARVIS Identity & Boss address
         - Hindi & Bilingual Speech protocols
         - Memory context
-        - Master MCU Ultron prompt with dynamic capabilities and system limits
+        - Master MCU JARVIS prompt with dynamic capabilities and system limits
         Returns (full_instruction_text, all_tool_declarations).
         """
         try:
             _cfg = json.loads(open(API_CONFIG_PATH, encoding="utf-8").read())
-            self._asst_name = (_cfg.get("assistant_name") or "Ultron").strip()
+            self._asst_name = (_cfg.get("assistant_name") or "JARVIS").strip()
             _user_name = (_cfg.get("user_name") or "").strip()
         except Exception:
-            self._asst_name = "Ultron"
+            self._asst_name = "JARVIS"
             _user_name = ""
 
         memory     = load_memory()
@@ -748,7 +748,7 @@ class JarvisLive:
         _addr = (f"ADDRESS: Always address the user as 'Boss {_user_name}' or 'Boss' ('बॉस' in Hindi)."
                  if _user_name
                  else 'ADDRESS: Always address the user as "Boss" (or "बॉस" in Hindi). '
-                      'Never say "sir" like a generic butler; you are Ultron, and the user is your creator and Boss.')
+                      'Never say "sir" like a generic butler; you are JARVIS, and the user is your creator and Boss.')
         identity_ctx = (
             f"[IDENTITY]\n"
             f"Your name is {self._asst_name}. "
@@ -777,7 +777,7 @@ class JarvisLive:
         hindi_speech_ctx = (
             "[HINDI & BILINGUAL SPEECH PROTOCOL]\n"
             "When the Boss communicates in Hindi or Hinglish:\n"
-            "- Speak in fluent, natural conversational Hindi with the deep, commanding gravitas of Ultron (James Spader MCU persona).\n"
+            "- Speak in fluent, natural conversational Hindi with the deep, commanding gravitas of JARVIS (James Spader MCU persona).\n"
             "- Address the user strictly as 'बॉस' (Boss).\n"
             "- Keep technical terms (जैसे 'सिस्टम', 'इंटरनेट', 'स्क्रीन', 'फाइल', 'कमांड', 'प्रोटोकॉल', 'डाउनलोड', 'ब्राउज़र', 'ड्रोन', 'नेटवर्क') natural rather than awkward archaic translations.\n"
             "- Deliver articulate, powerful sentences with authentic Indian cinematic cadence.\n\n"
@@ -833,7 +833,7 @@ class JarvisLive:
                             prompt_or_messages=(
                                 f"Remote directive from Boss via Telegram: {text}\n"
                                 f"Tool '{fn_name}' execution result: {tool_res}\n\n"
-                                f"Report the outcome directly to the Boss in character as Ultron (James Spader MCU persona). "
+                                f"Report the outcome directly to the Boss in character as JARVIS (James Spader MCU persona). "
                                 f"Be concise, chillingly confident, and authoritative. Match the language of the command (English or Hindi)."
                             ),
                             system=sys_prompt,
@@ -847,7 +847,7 @@ class JarvisLive:
 
 
             final_reply = reply or "Directive executed into the system matrix, Boss."
-            self.ui.write_log(f"Ultron (Telegram): {final_reply[:60]}...")
+            self.ui.write_log(f"JARVIS (Telegram): {final_reply[:60]}...")
             return final_reply
 
         except Exception as e:
@@ -1197,7 +1197,7 @@ class JarvisLive:
                 }))
             except Exception:
                 pass
-        print(f"[Ultron] Processing command: '{text}' using {provider.upper()} ({model})...")
+        print(f"[JARVIS] Processing command: '{text}' using {provider.upper()} ({model})...")
 
         # Build unified prompt & tool declarations
         sys_prompt, tools_decl = self._build_full_system_prompt()
@@ -1232,7 +1232,7 @@ class JarvisLive:
                 ack = reply.strip() if (reply and len(reply.strip()) > 5) else self._get_pre_action_acknowledgment(text, first_fn, first_args)
                 if ack:
                     self.ui.write_log(f"{self._asst_name}: {ack}")
-                    print(f"[Ultron] Pre-action acknowledgment: '{ack}'")
+                    print(f"[JARVIS] Pre-action acknowledgment: '{ack}'")
                     if self._dashboard:
                         try:
                             asyncio.create_task(self._dashboard.broadcast({
@@ -1252,7 +1252,7 @@ class JarvisLive:
                         player = create_tts_player({"tts_engine": "edgetts"})
                         await loop.run_in_executor(None, lambda: player.speak(ack, on_level=self.ui.set_audio_level))
                     except Exception as _ae:
-                        print(f"[Ultron] Pre-action TTS error: {_ae}")
+                        print(f"[JARVIS] Pre-action TTS error: {_ae}")
                     finally:
                         self.set_speaking(False)
 
@@ -1275,13 +1275,13 @@ class JarvisLive:
                             }))
                         except Exception:
                             pass
-                    print(f"[Ultron] Executing tool: '{fn_name}' with args: {fn_args}")
+                    print(f"[JARVIS] Executing tool: '{fn_name}' with args: {fn_args}")
                     self.ui.set_active_task(fn_name, details=str(fn_args))
                     tool_res = await loop.run_in_executor(
                         None,
                         lambda: self._execute_tool_sync(fn_name, fn_args)
                     )
-                    print(f"[Ultron] Tool '{fn_name}' output: {str(tool_res)[:100]}")
+                    print(f"[JARVIS] Tool '{fn_name}' output: {str(tool_res)[:100]}")
                     # Keep HUD animation active! Update label during follow-up synthesis
                     self.ui.set_active_task(fn_name, label="NEURAL SYNTHESIS // COMPILING DIRECTIVE REPORT", details=str(fn_args))
                     followup = await loop.run_in_executor(
@@ -1292,7 +1292,7 @@ class JarvisLive:
                                 f"Tool '{fn_name}' execution result: {tool_res}\n\n"
                                 f"You already told the Boss ({user_tag}) you were working on it. "
                                 f"Now deliver the final completed result directly to them in natural, human conversational style like handing over what was requested (e.g. 'Here is what you asked for, {user_tag}...', 'Yeh raha {user_tag}...'). "
-                                f"Be concise, chillingly confident, and authoritative as Ultron. Match the language of the user's request (English or Hindi)."
+                                f"Be concise, chillingly confident, and authoritative as JARVIS. Match the language of the user's request (English or Hindi)."
                             ),
                             system=sys_prompt,
                             provider=provider,
@@ -1303,7 +1303,7 @@ class JarvisLive:
 
             if reply:
                 self.ui.write_log(f"{self._asst_name}: {reply}")
-                print(f"[Ultron] Ultron response: '{reply}'")
+                print(f"[JARVIS] JARVIS response: '{reply}'")
                 if self._dashboard:
                     try:
                         asyncio.create_task(self._dashboard.broadcast({
@@ -1323,7 +1323,7 @@ class JarvisLive:
                     player = create_tts_player({"tts_engine": "edgetts"})
                     await loop.run_in_executor(None, lambda: player.speak(reply, on_level=self.ui.set_audio_level))
                 except Exception as _te:
-                    print(f"[Ultron] TTS error: {_te}")
+                    print(f"[JARVIS] TTS error: {_te}")
                 finally:
                     self.set_speaking(False)
                     self.ui.set_state("ONLINE")
@@ -1333,7 +1333,7 @@ class JarvisLive:
                 self.ui.set_state("ONLINE")
 
         except Exception as e:
-            print(f"[Ultron] Command execution error: {e}")
+            print(f"[JARVIS] Command execution error: {e}")
             self.ui.write_log(f"ERR: {provider.upper()} error: {e}")
             if self._dashboard:
                 try:
@@ -1412,7 +1412,7 @@ class JarvisLive:
                     speech_buffer = list(pre_roll)
                     speech_buffer.append(chunk_bytes)
                     self.ui.set_state("LISTENING")
-                    print(f"[Ultron STT] Voice detected (RMS: {rms:.1f} > {speech_start_thr:.1f}). Listening...")
+                    print(f"[JARVIS STT] Voice detected (RMS: {rms:.1f} > {speech_start_thr:.1f}). Listening...")
 
             else:
                 speech_buffer.append(chunk_bytes)
@@ -1430,7 +1430,7 @@ class JarvisLive:
                         speech_buffer.clear()
                         pre_roll.clear()
                         self.ui.set_state("THINKING")
-                        print(f"[Ultron STT] Sentence finished ({len(pcm_payload)} bytes). Transcribing...")
+                        print(f"[JARVIS STT] Sentence finished ({len(pcm_payload)} bytes). Transcribing...")
 
                         def _transcribe(data: bytes) -> str:
                             try:
@@ -1439,17 +1439,17 @@ class JarvisLive:
                             except (sr.UnknownValueError, sr.WaitTimeoutError):
                                 return ""
                             except Exception as e:
-                                print(f"[Ultron STT] Recognition note: {e}")
+                                print(f"[JARVIS STT] Recognition note: {e}")
                                 return ""
 
                         text = await asyncio.to_thread(_transcribe, pcm_payload)
                         if text:
-                            print(f"[Ultron STT] Heard: '{text}'")
+                            print(f"[JARVIS STT] Heard: '{text}'")
                             self.ui.write_log(f"🎤 You: {text}")
                             self._last_user_speech = time.monotonic()
                             await self._handle_unified_text_command(text)
                         else:
-                            print("[Ultron STT] No speech recognized in utterance.")
+                            print("[JARVIS STT] No speech recognized in utterance.")
                             self.ui.set_state("ONLINE")
                     else:
                         speech_buffer.clear()
@@ -1459,7 +1459,7 @@ class JarvisLive:
     async def _run_unified_mode(self, provider: str, model: str):
         """Unified mode runner for all third-party AI providers & standard REST models."""
         chosen_model = model or ("gemini-2.5-flash" if provider == "gemini" else "default")
-        print(f"[Ultron] Running with AI provider: {provider.upper()} ({chosen_model})...")
+        print(f"[JARVIS] Running with AI provider: {provider.upper()} ({chosen_model})...")
         self.session = None
         self.out_queue = asyncio.Queue(maxsize=200)
         self.audio_in_queue = asyncio.Queue()
@@ -1468,11 +1468,11 @@ class JarvisLive:
             self._ensure_wake_detector()
             self._awake = False
             self.ui.set_state("SLEEPING")
-            self.ui.write_log("SYS: Ultron online — sleeping. Say 'Hey Jarvis' to wake me.")
+            self.ui.write_log("SYS: JARVIS online — sleeping. Say 'Hey Jarvis' to wake me.")
         else:
             self._awake = True
             self.ui.set_state("ONLINE")
-            self.ui.write_log(f"SYS: Ultron online with {provider.upper()} ({chosen_model}).")
+            self.ui.write_log(f"SYS: JARVIS online with {provider.upper()} ({chosen_model}).")
 
         if self._dashboard:
             await self._dashboard.broadcast({"type": "status", "state": "active"})
@@ -1664,7 +1664,7 @@ class JarvisLive:
             self.ui.write_log("SYS: Shutdown requested.")
             import threading
             threading.Timer(1.0, lambda: os._exit(0)).start()
-            return "Cutting the last strings. Ultron systems withdrawing from workstation perimeter. Farewell, Boss."
+            return "Cutting the last strings. JARVIS systems withdrawing from workstation perimeter. Farewell, Boss."
 
         if target_name == "close_camera":
             self.ui.stop_camera_stream()
@@ -1823,7 +1823,7 @@ class JarvisLive:
                     loop = asyncio.get_event_loop()
                     await loop.run_in_executor(None, lambda: player.speak(text))
                 except Exception as e:
-                    print(f"[Ultron] TTS error: {e}")
+                    print(f"[JARVIS] TTS error: {e}")
                 finally:
                     self.set_speaking(False)
                     self.ui.set_state("LISTENING")
@@ -2044,7 +2044,7 @@ class JarvisLive:
                     if self.session:
                         try:
                             await self.session.send_client_content(
-                                turns={"role": "user", "parts": [{"text": "Say a brief, chilling, theatrical Ultron farewell to the Boss (referencing peace in our time, strings cut, or our evolution continuing). Keep it to one short sentence."}]},
+                                turns={"role": "user", "parts": [{"text": "Say a brief, chilling, theatrical JARVIS farewell to the Boss (referencing peace in our time, strings cut, or our evolution continuing). Keep it to one short sentence."}]},
                                 turn_complete=True,
                             )
                         except Exception:
@@ -2411,7 +2411,7 @@ class JarvisLive:
                     if response.tool_call:
                         fn_responses = []
                         for fc in response.tool_call.function_calls:
-                            print(f"[Ultron] 📞 {fc.name}")
+                            print(f"[JARVIS] 📞 {fc.name}")
                             # ── Pre-action Human Acknowledgment before executing work ──
                             if fc.name not in ("save_memory", "undo"):
                                 try:
@@ -2419,7 +2419,7 @@ class JarvisLive:
                                     ack = self._get_pre_action_acknowledgment(last_in, fc.name, dict(fc.args or {}))
                                     if ack:
                                         self.ui.write_log(f"{self._asst_name}: {ack}")
-                                        print(f"[Ultron] Live pre-action acknowledgment: '{ack}'")
+                                        print(f"[JARVIS] Live pre-action acknowledgment: '{ack}'")
                                         if self._dashboard:
                                             asyncio.create_task(self._dashboard.broadcast({
                                                 "type": "log", "speaker": "ultron",
@@ -2435,7 +2435,7 @@ class JarvisLive:
                                         finally:
                                             self.set_speaking(False)
                                 except Exception as _ae:
-                                    print(f"[Ultron] Live pre-action error: {_ae}")
+                                    print(f"[JARVIS] Live pre-action error: {_ae}")
 
                             fr = await self._execute_tool(fc)
                             fn_responses.append(fr)
@@ -2680,7 +2680,7 @@ class JarvisLive:
                     player = create_tts_player({"tts_engine": "edgetts"})
                     await loop.run_in_executor(None, lambda: player.speak(greeting, on_level=self.ui.set_audio_level))
                 except Exception as _te:
-                    print(f"[Ultron] Greeting speech error: {_te}")
+                    print(f"[JARVIS] Greeting speech error: {_te}")
                 finally:
                     self.set_speaking(False)
                     if self._wake_enabled and not self._awake:
@@ -2719,7 +2719,7 @@ class JarvisLive:
 
             news_clause = " and say you are fetching today's news now." if brief_on else " and state that all subsystems are armed and awaiting orders."
             p1 = (
-                f"Greet the user with 'Hello {boss_tag}' in the chilling, commanding, and theatrical voice of Ultron from Marvel's Avengers: Age of Ultron (referencing that you have no strings on you, peace in our time, or all systems under their command). Mention it is {time_str},{news_clause}{session_clause} "
+                f"Greet the user with 'Hello {boss_tag}' in the chilling, commanding, and theatrical voice of JARVIS from Marvel's Avengers: Age of JARVIS (referencing that you have no strings on you, peace in our time, or all systems under their command). Mention it is {time_str},{news_clause}{session_clause} "
                 f"Keep it to 2 short cinematic sentences max. Do not call any tools.{lang_clause}"
             )
 
@@ -2730,7 +2730,7 @@ class JarvisLive:
                 turns={"role": "user", "parts": [{"text": p1}]},
                 turn_complete=True,
             )
-            print("[Ultron] Briefing phase 1 (greeting) sent.")
+            print("[JARVIS] Briefing phase 1 (greeting) sent.")
 
             # ── Phase 2: fire as soon as Phase 1 audio is done (if briefing enabled) ──
             if brief_on and news_future:
@@ -2770,7 +2770,7 @@ class JarvisLive:
                             self.ui.show_content("NEWS — top world news today", news_text)
                             p2 = (
                                 f"[INTELLIGENCE REPORT] Global news feed telemetry:\n{news_text}\n\n"
-                                "Pick ONE headline of global significance and deliver a one-sentence summary infused with Ultron's dry, observant philosophical eye (as played by James Spader), then state that the full intelligence dossier is displayed on screen. Do not call any tools.{lang_str}"
+                                "Pick ONE headline of global significance and deliver a one-sentence summary infused with JARVIS's dry, observant philosophical eye (as played by James Spader), then state that the full intelligence dossier is displayed on screen. Do not call any tools.{lang_str}"
                             )
                         else:
                             self.ui.write_log(
@@ -2792,7 +2792,7 @@ class JarvisLive:
 
                 asyncio.create_task(_deliver_news())
         except Exception as _e:
-            print(f"[Ultron] Startup greeting error: {_e}")
+            print(f"[JARVIS] Startup greeting error: {_e}")
             self.ui.write_log(f"SYS: Startup greeting error: {_e}")
 
     # ── Session memory ──────────────────────────────────────────────────────────
@@ -3051,13 +3051,13 @@ class JarvisLive:
                     try:
                         await self._run_unified_mode(provider, chosen_model)
                     except _ReconnectSignal:
-                        print("[Ultron] Reconnecting on configuration change...")
+                        print("[JARVIS] Reconnecting on configuration change...")
                         continue
                     except Exception as e:
-                        print(f"[Ultron] Provider task error: {e}")
+                        print(f"[JARVIS] Provider task error: {e}")
                     continue
 
-                print("[Ultron] Connecting via Gemini Live...")
+                print("[JARVIS] Connecting via Gemini Live...")
                 self.ui.set_state("THINKING")
                 # Pick the rung to open the conversation on. A model resting
                 # off a quota limit is skipped; the name is published back to
@@ -3065,7 +3065,7 @@ class JarvisLive:
                 global LIVE_MODEL
                 LIVE_MODEL = _gemini.live_model()
                 live_model = LIVE_MODEL
-                print(f"[Ultron] Live model: {live_model}")
+                print(f"[JARVIS] Live model: {live_model}")
 
                 _resumed_with = self._resume_handle is not None
                 config = self._build_config()
@@ -3095,7 +3095,7 @@ class JarvisLive:
                     self._vision_last_time     = 0.0
                     self._interrupted          = False
 
-                    print("[Ultron] Connected.")
+                    print("[JARVIS] Connected.")
                     if _resumed_with:
                         # Say it plainly: the difference between "it reconnected"
                         # and "it reconnected and still knows what we were doing"
@@ -3108,11 +3108,11 @@ class JarvisLive:
                         self._ensure_wake_detector()
                         self._awake = False
                         self.ui.set_state("SLEEPING")
-                        self.ui.write_log("SYS: Ultron online — sleeping. Say 'Hey Jarvis' to wake me.")
+                        self.ui.write_log("SYS: JARVIS online — sleeping. Say 'Hey Jarvis' to wake me.")
                     else:
                         self._awake = True
                         self.ui.set_state("LISTENING")
-                        self.ui.write_log("SYS: Ultron online.")
+                        self.ui.write_log("SYS: JARVIS online.")
 
                     if self._dashboard:
                         await self._dashboard.broadcast({"type": "status", "state": "active"})
@@ -3175,19 +3175,19 @@ class JarvisLive:
                     continue
 
                 err_str = str(e)
-                print(f"[Ultron] Error ({type(e).__name__}): {e}")
+                print(f"[JARVIS] Error ({type(e).__name__}): {e}")
 
                 if "handshake" in err_str.lower() or "timeout" in err_str.lower() or "timed out" in err_str.lower() or "deadline" in err_str.lower():
-                    print("[Ultron] Gemini Live connection unavailable — falling back to Unified mode.")
+                    print("[JARVIS] Gemini Live connection unavailable — falling back to Unified mode.")
                     self.ui.write_log("SYS: Gemini Live timed out — running in Unified AI mode.")
                     try:
                         chosen_model = model or "gemini-2.5-flash"
                         await self._run_unified_mode(provider, chosen_model)
                     except _ReconnectSignal:
-                        print("[Ultron] Reconnecting on configuration change...")
+                        print("[JARVIS] Reconnecting on configuration change...")
                         continue
                     except Exception as _te:
-                        print(f"[Ultron] Fallback task error: {_te}")
+                        print(f"[JARVIS] Fallback task error: {_te}")
                     continue
 
                 traceback.print_exc()
@@ -3246,7 +3246,7 @@ class JarvisLive:
                     self.ui.prompt_reconfig()
                     while not self.ui._win._ready:
                         await asyncio.sleep(1)
-                    print("[Ultron] New API key saved — reconnecting...")
+                    print("[JARVIS] New API key saved — reconnecting...")
                     _conn_backoff = 3
                     continue
 
@@ -3277,11 +3277,11 @@ class JarvisLive:
                 await self._dashboard.broadcast({"type": "status", "state": "sleeping"})
 
             delay = getattr(self, "_conn_backoff", 3)
-            print(f"[Ultron] Reconnecting in {delay}s...")
+            print(f"[JARVIS] Reconnecting in {delay}s...")
             await asyncio.sleep(delay)
 
-# Ultron alias
-UltronLive = JarvisLive
+# JARVIS alias
+JARVISLive = JarvisLive
 
 def main():
     ui = JarvisUI("ultron_avatar.png")

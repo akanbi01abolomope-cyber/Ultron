@@ -2,12 +2,16 @@
     "assistant_name": "JARVIS",
     "gemini_api_key": "YOUR_GEMINI_API_KEY_HERE",
     "os_system": "windows",
-    "provider": "gemini",
+    "provider": "nvidia_nim",
     "model": "models/gemini-2.0-flash-exp",
     "voice_name": "JARVIS",
     "voice_rate": "+0%",
     "user_name": "Boss",
     "ui_color": "#25d7f5",
     "ultron_voice_warp": false,
-    "camera_index": 0
+    "camera_index": 0,
+    "ai_provider": "nvidia_nim",
+    "ai_model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia_api_key": "YOUR_NVIDIA_API_KEY_HERE",
+    "nvidia_base_url": "https://integrate.api.nvidia.com/v1"
 }

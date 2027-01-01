@@ -3281,7 +3281,8 @@ class JarvisLive:
             await asyncio.sleep(delay)
 
 # JARVIS alias
-UltronLive = JarvisLive\nJARVISLive = JarvisLive
+UltronLive = JarvisLive
+JARVISLive = JarvisLive
 
 def main():
     ui = JarvisUI("ultron_avatar.png")

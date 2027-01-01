@@ -94,7 +94,7 @@ def _read_full_config() -> dict:
             data["voice_name"] = "JARVIS"
             data["ultron_voice_warp"] = False
             changed = True
-        if data.get("ui_color", "").lower() in ("#ff0008", "#ff1f43", ""):
+        if str(data.get("ui_color") or "").lower() in ("#ff0008", "#ff1f43", ""):
             data["ui_color"] = "#25d7f5"
             changed = True
         if not data.get("ai_provider"):
@@ -1148,7 +1148,7 @@ class LogWidget(QTextEdit):
         self._text    = ""
         self._pos     = 0
         self._tag     = "sys"
-        self._ai_name_lc = "ultron"   # updated when assistant name changes
+        self._ai_name_lc = "jarvis"   # updated when assistant name changes
         self._tmr = QTimer(self)
         self._tmr.timeout.connect(self._step)
         self._sig.connect(self._enqueue)
@@ -2109,10 +2109,10 @@ class CustomizeOverlay(QWidget):
         lay.addLayout(rate_row)
         self._refresh_rate_btns()
 
-        # ── MCU JARVIS Movie Voice Warp ──────────────────────────────────────
+        # ── Legacy Voice Processing ──────────────────────────────────────
         lay.addSpacing(3)
         warp_row = QHBoxLayout(); warp_row.setSpacing(6)
-        warp_row.addWidget(_lbl("MCU JARVIS VOICE WARP", 8, color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft))
+        warp_row.addWidget(_lbl("LEGACY VOICE PROCESSING", 8, color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft))
         warp_row.addStretch()
 
         from memory.config_manager import get_ultron_voice_warp, save_ultron_voice_warp

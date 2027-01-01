@@ -1557,6 +1557,7 @@ PROVIDER_INFO = {
         "name": "NVIDIA NIM",
         "models": [
             "nvidia/nemotron-3-ultra-550b-a55b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
             "meta/llama-3.3-70b-instruct",
             "deepseek-ai/deepseek-r1",
             "meta/llama-3.1-405b-instruct",

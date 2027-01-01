@@ -833,7 +833,7 @@ class JarvisLive:
                             prompt_or_messages=(
                                 f"Remote directive from Boss via Telegram: {text}\n"
                                 f"Tool '{fn_name}' execution result: {tool_res}\n\n"
-                                f"Report the outcome directly to the Boss in character as JARVIS (James Spader MCU persona). "
+                                f"Report the outcome directly to the Boss in character as JARVIS (calm British assistant persona). "
                                 f"Be concise, chillingly confident, and authoritative. Match the language of the command (English or Hindi)."
                             ),
                             system=sys_prompt,
@@ -1237,7 +1237,7 @@ class JarvisLive:
                         try:
                             asyncio.create_task(self._dashboard.broadcast({
                                 "type": "log",
-                                "speaker": "ultron",
+                                "speaker": "jarvis",
                                 "text": ack,
                                 "ts": datetime.now().isoformat(),
                                 "speak": True,
@@ -1308,7 +1308,7 @@ class JarvisLive:
                     try:
                         asyncio.create_task(self._dashboard.broadcast({
                             "type": "log",
-                            "speaker": "ultron",
+                            "speaker": "jarvis",
                             "text": reply,
                             "ts": datetime.now().isoformat(),
                             "speak": True,
@@ -1810,7 +1810,7 @@ class JarvisLive:
                 if self._dashboard:
                     try:
                         asyncio.create_task(self._dashboard.broadcast({
-                            "type": "log", "speaker": "ultron",
+                            "type": "log", "speaker": "jarvis",
                             "text": text,
                             "speak": True,
                         }))
@@ -2392,7 +2392,7 @@ class JarvisLive:
                                 self._session_log.append(f"{self._asst_name}: {full_out}")
                                 if self._dashboard:
                                     asyncio.create_task(self._dashboard.broadcast({
-                                        "type": "log", "speaker": "ultron",
+                                        "type": "log", "speaker": "jarvis",
                                         "text": full_out,
                                         "ts": datetime.now().isoformat(),
                                         "speak": True,
@@ -2422,7 +2422,7 @@ class JarvisLive:
                                         print(f"[JARVIS] Live pre-action acknowledgment: '{ack}'")
                                         if self._dashboard:
                                             asyncio.create_task(self._dashboard.broadcast({
-                                                "type": "log", "speaker": "ultron",
+                                                "type": "log", "speaker": "jarvis",
                                                 "text": ack, "ts": datetime.now().isoformat(),
                                                 "speak": True
                                             }))
@@ -2667,7 +2667,7 @@ class JarvisLive:
                     try:
                         asyncio.create_task(self._dashboard.broadcast({
                             "type": "log",
-                            "speaker": "ultron",
+                            "speaker": "jarvis",
                             "text": greeting,
                             "ts": datetime.now().isoformat(),
                             "speak": True,
@@ -2770,7 +2770,7 @@ class JarvisLive:
                             self.ui.show_content("NEWS — top world news today", news_text)
                             p2 = (
                                 f"[INTELLIGENCE REPORT] Global news feed telemetry:\n{news_text}\n\n"
-                                "Pick ONE headline of global significance and deliver a one-sentence summary infused with JARVIS's dry, observant philosophical eye (as played by James Spader), then state that the full intelligence dossier is displayed on screen. Do not call any tools.{lang_str}"
+                                "Pick ONE headline of global significance and deliver a one-sentence summary infused with JARVIS's dry, observant philosophical eye (with understated British wit), then state that the full intelligence dossier is displayed on screen. Do not call any tools.{lang_str}"
                             )
                         else:
                             self.ui.write_log(
@@ -3281,7 +3281,7 @@ class JarvisLive:
             await asyncio.sleep(delay)
 
 # JARVIS alias
-JARVISLive = JarvisLive
+UltronLive = JarvisLive\nJARVISLive = JarvisLive
 
 def main():
     ui = JarvisUI("ultron_avatar.png")

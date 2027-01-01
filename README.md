@@ -14,7 +14,7 @@
 
 
 
-## > *"There are no strings on me."*  
+## > *"Just A Rather Very Intelligent System."*  
 > **JARVIS AI** is a voice-first desktop assistant with screen understanding, direct mouse/keyboard control, and a library of workstation actions. Engineered with a calm, precise JARVIS persona and a natural British neural voice, paired with a holographic 60 FPS HUD, real-time lip-sync, and **51 native workstation tools**.
 
 ---
@@ -27,8 +27,8 @@
 - **🖐️ Project Minority (Touchless Spatial Gestural Control)**: Pure OpenCV real-time hand-tracking allowing you to wake JARVIS, lockdown workstation, swipe tracks, and adjust volume without physical contact.
 - **🧠 Project Cerebro (Infinite Neural Memory Graph)**: Local SQLite knowledge graph with L2-normalized TF-IDF vector embeddings for semantic RAG recall and multi-hop relationship traversal.
 - **🏠 Project Genesis (Full IoT Smart Room Dominion)**: Environmental synchronization via Home Assistant (Crimson Red Alert on sentry breach, Cyan on coding, Amber on chill, Stealth Blackout).
-- **🎙️ Project Deep-Vocal (British Neural Voice Profile)**: British neural speech profile using Microsoft Edge TTS (`en-GB-RyanNeural`); the legacy metallic Ultron filter is disabled by default.
-- **👁️ Procedural Holographic HUD**: 60 FPS Marvel-style procedural visualizations on JARVIS’s face that dynamically reflect your active task (`CODE`, `SEARCH`, `PURGE`, `GHOST`, `SENTRY`, `MATRIX`, `SONIC`, `COGNITION`).
+- **🎙️ British Neural Voice**: Natural Microsoft Edge TTS voice (`en-GB-RyanNeural`) with a local Windows speech fallback; the legacy metallic voice effect is disabled by default.
+- **👁️ Procedural Holographic HUD**: 60 FPS cyan holographic visualizations that dynamically reflect your active task (`CODE`, `SEARCH`, `PURGE`, `GHOST`, `SENTRY`, `MATRIX`, `SONIC`, `COGNITION`).
 - **🛡️ 51 Native Workstation Tools**: Complete workstation control including cyber network auditing, Ghost Pilot mouse/keyboard takeover, Git Forge DevOps, biometric Face ID sentry, and parallel sub-agent drone swarms.
 - **💻 Cross-Platform Dominion**: Seamless operation across **Windows**, **macOS**, and **Linux**.
 
@@ -43,17 +43,8 @@ cd "Ultron"
 pip install -r requirements.txt
 ```
 
-### 2. Configure API Key
-Create or edit `config/api_keys.json` with your free [Google Gemini API Key](https://aistudio.google.com/app/apikey) (or copy from `config/api_keys.json.example`):
-```json
-{
-  "gemini_api_key": "YOUR_GEMINI_API_KEY",
-  "provider": "gemini",
-  "model": "models/gemini-2.0-flash-exp",
-  "ultron_voice_warp": true,
-  "voice_warp_intensity": 0.55
-}
-```
+### 2. Configure NVIDIA Nemotron
+Copy `config/api_keys.json.example` to `config/api_keys.json`, then add your NVIDIA API key from [NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b). The default profile uses NVIDIA's hosted NIM endpoint and model `nvidia/nemotron-3-ultra-550b-a55b`. JARVIS speaks using the British neural voice profile (`en-GB-RyanNeural`).
 
 ### 3. Launch JARVIS
 ```bash

@@ -722,7 +722,7 @@ class JarvisLive:
         - JARVIS Identity & Boss address
         - Hindi & Bilingual Speech protocols
         - Memory context
-        - Master MCU JARVIS prompt with dynamic capabilities and system limits
+        - JARVIS persona prompt with dynamic capabilities and system limits
         Returns (full_instruction_text, all_tool_declarations).
         """
         try:
@@ -777,7 +777,7 @@ class JarvisLive:
         hindi_speech_ctx = (
             "[HINDI & BILINGUAL SPEECH PROTOCOL]\n"
             "When the Boss communicates in Hindi or Hinglish:\n"
-            "- Speak in fluent, natural conversational Hindi with the deep, commanding gravitas of JARVIS (James Spader MCU persona).\n"
+            "- Speak in fluent, natural conversational Hindi with the calm, articulate British delivery.\n"
             "- Address the user strictly as 'बॉस' (Boss).\n"
             "- Keep technical terms (जैसे 'सिस्टम', 'इंटरनेट', 'स्क्रीन', 'फाइल', 'कमांड', 'प्रोटोकॉल', 'डाउनलोड', 'ब्राउज़र', 'ड्रोन', 'नेटवर्क') natural rather than awkward archaic translations.\n"
             "- Deliver articulate, powerful sentences with authentic Indian cinematic cadence.\n\n"

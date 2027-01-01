@@ -83,9 +83,29 @@ API_FILE   = CONFIG_DIR / "api_keys.json"
 
 
 def _read_full_config() -> dict:
-    """Read api_keys.json config dict. Returns {} on any error."""
+    """Read config and migrate the former Ultron defaults to the JARVIS profile once."""
     try:
-        return json.loads(API_FILE.read_text(encoding="utf-8"))
+        data = json.loads(API_FILE.read_text(encoding="utf-8"))
+        changed = False
+        if data.get("assistant_name") in (None, "", "Ultron"):
+            data["assistant_name"] = "JARVIS"
+            changed = True
+        if data.get("voice_name") in (None, "", "Ultron"):
+            data["voice_name"] = "JARVIS"
+            data["ultron_voice_warp"] = False
+            changed = True
+        if data.get("ui_color", "").lower() in ("#ff0008", "#ff1f43", ""):
+            data["ui_color"] = "#25d7f5"
+            changed = True
+        if not data.get("ai_provider"):
+            data["ai_provider"] = "nvidia_nim"
+            changed = True
+        if data.get("ai_provider") == "nvidia_nim" and not data.get("ai_model"):
+            data["ai_model"] = "nvidia/nemotron-3-ultra-550b-a55b"
+            changed = True
+        if changed:
+            API_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+        return data
     except Exception:
         return {}
 
@@ -1536,13 +1556,14 @@ PROVIDER_INFO = {
     "nvidia_nim": {
         "name": "NVIDIA NIM",
         "models": [
+            "nvidia/nemotron-3-ultra-550b-a55b",
             "meta/llama-3.3-70b-instruct",
             "deepseek-ai/deepseek-r1",
             "meta/llama-3.1-405b-instruct",
             "nvidia/nemotron-4-340b-instruct",
             "mistralai/mistral-large-2-instruct",
         ],
-        "default_model": "meta/llama-3.3-70b-instruct",
+        "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "key_label": "NVIDIA NIM API KEY",
         "key_placeholder": "nvapi-...",
         "has_url": True,
@@ -1698,7 +1719,7 @@ class SetupOverlay(QWidget):
         for p_key, p_info in PROVIDER_INFO.items():
             self._provider_combo.addItem(p_info["name"], p_key)
 
-        saved_prov = cfg.get("ai_provider", "gemini").lower()
+        saved_prov = cfg.get("ai_provider", "nvidia_nim").lower()
         idx = self._provider_combo.findData(saved_prov)
         if idx >= 0:
             self._provider_combo.setCurrentIndex(idx)
@@ -6073,7 +6094,7 @@ class MainWindow(QMainWindow):
         display = self._assistant_name.upper()
         self.setWindowTitle(f"{display} — {APP_VERSION}")
         self._title_lbl.setText(display)
-        if display == "JARVIS":
+        if display in ("ULTRON", "U.L.T.R.O.N"):
             self._sub_lbl.setText("Artificial Intelligence Operating System")
         elif display in ("JARVIS", "J.A.R.V.I.S"):
             self._sub_lbl.setText("Just A Rather Very Intelligent System")

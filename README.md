@@ -34,6 +34,10 @@
 
 ---
 
+## 🧭 Architecture & Inspirations
+
+The implementation keeps the original Python desktop-control layer and combines ideas from [OpenAI Skydive](https://openai.com/index/meet-skydive/), [Stanford OpenJarvis](https://github.com/open-jarvis/OpenJarvis), and [OpenUltron](https://github.com/codeWithNitish01/OpenUltron). See [the architecture notes](docs/architecture/JARVIS_DESIGN.md) for what is already implemented and what remains planned.
+
 ## 🚀 Quick Start
 
 ### 1. Clone & Install

@@ -61,7 +61,7 @@ def get_ai_model() -> str:
         "gemini": "gemini-2.5-flash",
         "ollama": "llama3.2",
         "gpt": "gpt-4o",
-        "nvidia_nim": "meta/llama-3.3-70b-instruct",
+        "nvidia_nim": "nvidia/nemotron-3-ultra-550b-a55b",
         "opencode_zen": "opencode/zen-coder-34b",
         "claude": "claude-3-7-sonnet-20250219",
         "deepseek": "deepseek-chat",

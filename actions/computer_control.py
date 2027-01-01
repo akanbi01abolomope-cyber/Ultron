@@ -311,48 +311,51 @@ def _focus_window(title: str) -> str:
     return f"focus_window: unknown OS '{os_name}'"
 
 def _screen_find(description: str) -> tuple[int, int] | None:
-    api_key = _get_api_key()
-    if not api_key:
-        print("[ComputerControl] ⚠️ No API key for screen_find")
-        return None
-
     try:
-        from google import genai
-        from google.genai import types as gtypes
-
         _require_pyautogui()
-        w, h  = pyautogui.size()
-        img   = pyautogui.screenshot()
-        buf   = io.BytesIO()
+        w, h = pyautogui.size()
+        img = pyautogui.screenshot()
+        buf = io.BytesIO()
         img.save(buf, format="PNG")
         image_bytes = buf.getvalue()
-
         prompt = (
             f"This is a screenshot of a {w}×{h} pixel screen. "
             f"Locate the UI element described as: '{description}'. "
-            f"Reply with ONLY the center coordinates as: x,y "
-            f"If the element is not visible, reply: NOT_FOUND"
+            "Reply with ONLY its centre coordinates as x,y. "
+            "If the element is not visible, reply exactly: NOT_FOUND. "
+            "Do not guess coordinates."
         )
 
-        from core import gemini
-        response = gemini.call(
-            [gtypes.Part.from_bytes(data=image_bytes, mime_type="image/png"), prompt],
-            tier=gemini.FAST, timeout_ms=20_000,
-        )
-        if response is None:
-            return None
+        cfg = _load_config()
+        provider = str(cfg.get("ai_provider") or "").lower()
+        if provider == "nvidia_nim":
+            from actions.screen_processor import _nvidia_vision_analysis
+            answer = _nvidia_vision_analysis(image_bytes, "image/png", prompt)
+        else:
+            api_key = _get_api_key()
+            if not api_key:
+                print("[ComputerControl] No configured vision API key for screen_find")
+                return None
+            from google.genai import types as gtypes
+            from core import gemini
+            response = gemini.call(
+                [gtypes.Part.from_bytes(data=image_bytes, mime_type="image/png"), prompt],
+                tier=gemini.FAST, timeout_ms=20_000,
+            )
+            if response is None:
+                return None
+            answer = (response.text or "").strip()
 
-        text = (response.text or "").strip()
-        if "NOT_FOUND" in text.upper():
+        if "NOT_FOUND" in answer.upper():
             return None
-
-        match = re.search(r"(\d+)\s*,\s*(\d+)", text)
+        match = re.search(r"(\d+)\s*,\s*(\d+)", answer)
         if match:
-            return int(match.group(1)), int(match.group(2))
-
+            x, y = int(match.group(1)), int(match.group(2))
+            if 0 <= x < w and 0 <= y < h:
+                return x, y
+            print(f"[ComputerControl] screen_find returned out-of-bounds coordinates: {x},{y}")
     except Exception as e:
         print(f"[ComputerControl] ⚠️ screen_find failed: {e}")
-
     return None
 
 def computer_control(

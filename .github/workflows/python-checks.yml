@@ -20,7 +20,7 @@ jobs:
           python-version: "3.11"
       - name: Compile changed Python modules
         run: |
-          python -m compileall -q main.py ui.py memory/config_manager.py actions/screen_processor.py actions/computer_control.py
+          python -m compileall -q main.py ui.py memory/config_manager.py actions/screen_processor.py actions/computer_control.py actions/ghost_pilot.py
       - name: Validate example configuration
         run: |
           python -c "import json; json.load(open('config/api_keys.json.example', encoding='utf-8'))"

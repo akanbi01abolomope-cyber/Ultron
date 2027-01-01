@@ -103,6 +103,9 @@ def _read_full_config() -> dict:
         if data.get("ai_provider") == "nvidia_nim" and not data.get("ai_model"):
             data["ai_model"] = "nvidia/nemotron-3-ultra-550b-a55b"
             changed = True
+        if data.get("ai_provider") == "nvidia_nim" and not data.get("vision_model"):
+            data["vision_model"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+            changed = True
         if changed:
             API_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
         return data

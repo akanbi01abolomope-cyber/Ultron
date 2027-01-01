@@ -1,13 +1,13 @@
 {
-    "assistant_name": "Ultron",
+    "assistant_name": "JARVIS",
     "gemini_api_key": "YOUR_GEMINI_API_KEY_HERE",
     "os_system": "windows",
     "provider": "gemini",
     "model": "models/gemini-2.0-flash-exp",
-    "voice_name": "Ultron",
-    "voice_rate": "+15%",
+    "voice_name": "JARVIS",
+    "voice_rate": "+0%",
     "user_name": "Boss",
-    "ui_color": "#ff0008",
-    "ultron_voice_warp": true,
+    "ui_color": "#25d7f5",
+    "ultron_voice_warp": false,
     "camera_index": 0
 }

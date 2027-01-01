@@ -61,7 +61,7 @@ def get_ai_model() -> str:
         "gemini": "gemini-2.5-flash",
         "ollama": "llama3.2",
         "gpt": "gpt-4o",
-        "nvidia_nim": "meta/llama-3.3-70b-instruct",
+        "nvidia_nim": "nvidia/nemotron-3-ultra-550b-a55b",
         "opencode_zen": "opencode/zen-coder-34b",
         "claude": "claude-3-7-sonnet-20250219",
         "deepseek": "deepseek-chat",
@@ -143,8 +143,8 @@ def is_configured() -> bool:
 
 
 def get_assistant_name() -> str:
-    """Return the configured assistant name, or 'Ultron' if not set."""
-    return load_api_keys().get("assistant_name", "Ultron") or "Ultron"
+    """Return the configured assistant name, or 'JARVIS' if not set."""
+    return load_api_keys().get("assistant_name", "JARVIS") or "JARVIS"
 
 
 def get_user_name() -> str:
@@ -161,7 +161,7 @@ def save_assistant_config(assistant_name: str, user_name: str) -> None:
             data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         except Exception:
             data = {}
-    data["assistant_name"] = assistant_name.strip() or "Ultron"
+    data["assistant_name"] = assistant_name.strip() or "JARVIS"
     data["user_name"] = user_name.strip()
     CONFIG_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
@@ -194,6 +194,13 @@ def save_telegram_config(token: str, chat_id: str = "", enabled: bool = True) ->
 
 # ── Assistant voice & speech options ─────────────────────────────────────────
 VOICE_OPTIONS = {
+    "JARVIS": {
+        "label": "JARVIS (British Neural)",
+        "edge_voice": "en-GB-RyanNeural",
+        "live_voice": "Charon",
+        "pitch": "+0Hz",
+        "desc": "Calm, articulate British male voice with measured cinematic delivery",
+    },
     "Ultron": {
         "label": "Ultron (James Spader MCU)",
         "edge_voice": "en-US-ChristopherNeural",
@@ -267,7 +274,7 @@ VOICE_OPTIONS = {
 }
 
 AVAILABLE_VOICES = list(VOICE_OPTIONS.keys())
-DEFAULT_VOICE    = "Ultron"
+DEFAULT_VOICE    = "JARVIS"
 
 _LEGACY_VOICES = {
     "charon": "Ultron",
@@ -346,8 +353,8 @@ def save_voice_pitch(pitch: str) -> None:
 
 
 def get_ultron_voice_warp() -> bool:
-    """Return whether the MCU robotic metallic vocoder filter is active (default True)."""
-    return bool(load_api_keys().get("ultron_voice_warp", True))
+    """Return whether the legacy Ultron metallic vocoder is enabled (off by default for JARVIS)."""
+    return bool(load_api_keys().get("ultron_voice_warp", False))
 
 
 def save_ultron_voice_warp(enabled: bool) -> None:

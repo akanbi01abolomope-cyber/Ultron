@@ -8,6 +8,7 @@ main Gemini Live session; there is no separate vision session here.
 """
 from __future__ import annotations
 
+import base64
 import io
 import json
 import sys
@@ -183,6 +184,51 @@ def _capture_camera() -> tuple[bytes, str]:
     return buf.tobytes(), "image/jpeg"
 
 
+def _nvidia_vision_analysis(img_bytes: bytes, mime: str, directive: str) -> str:
+    """Analyse a captured screen with NVIDIA's hosted multimodal Nemotron endpoint."""
+    cfg = _load_config()
+    key = str(cfg.get("nvidia_api_key") or cfg.get("nvidia_key") or "").strip()
+    if not key:
+        raise RuntimeError("NVIDIA API key is not configured for screen vision.")
+    base = str(cfg.get("nvidia_base_url") or "https://integrate.api.nvidia.com/v1").rstrip("/")
+    model = str(cfg.get("vision_model") or "nvidia/nemotron-3.5-super-vl-120b-a12b").strip()
+    encoded = base64.b64encode(img_bytes).decode("ascii")
+    image_url = f"data:{mime};base64,{encoded}"
+    payload = {
+        "model": model,
+        "messages": [{
+            "role": "user",
+            "content": [
+                {"type": "text", "text": directive},
+                {"type": "image_url", "image_url": {"url": image_url}},
+            ],
+        }],
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "max_tokens": 4096,
+    }
+    try:
+        import requests
+        response = requests.post(
+            f"{base}/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json=payload,
+            timeout=90,
+        )
+        response.raise_for_status()
+        data = response.json()
+        choices = data.get("choices") or []
+        if not choices:
+            raise RuntimeError("NVIDIA vision endpoint returned no choices.")
+        message = choices[0].get("message") or {}
+        answer = str(message.get("content") or "").strip()
+        if not answer:
+            raise RuntimeError("NVIDIA vision endpoint returned an empty answer.")
+        return answer
+    except Exception as exc:
+        raise RuntimeError(f"NVIDIA screen vision failed: {exc}") from exc
+
+
 # ── Proactive Screen Mind-Reader (Omni-Vision Companion) ─────────────────────
 
 def screen_mind_read(
@@ -193,10 +239,10 @@ def screen_mind_read(
     **kwargs,
 ) -> str:
     """
-    Proactive Screen Mind-Reader & Omni-Vision Companion for Ultron.
+    Proactive Screen Mind-Reader & Omni-Vision Companion for JARVIS.
     Captures the active display, applies multimodal AI vision to diagnose IDE/compiler
     errors, inspect documents, or extract situational context, returning an immediate
-    Ultron tactical briefing with diagnosis, cause, and prescriptive solution.
+    JARVIS screen briefing with diagnosis, cause, and prescriptive solution.
     """
     if player and hasattr(player, "set_active_task"):
         try:
@@ -227,32 +273,48 @@ def screen_mind_read(
         "If there is any bug, compiler error, or traceback, diagnose it immediately with: "
         "1. Exact line/cause, 2. Root issue, 3. Exact prescriptive code fix. "
         "If it is a document, article, or dashboard, deliver a high-value executive intelligence briefing. "
-        "Adopt James Spader's chilling, authoritative Ultron persona."
+        "Use calm, precise British English. Distinguish clearly between visible facts and uncertain interpretations."
     )
 
-    # 2. Multimodal AI Vision
+    # 2. Multimodal AI Vision. Nemotron Ultra is text-only, so use the
+    # dedicated Nemotron 3.5 Super VL endpoint for images when NVIDIA is active.
     analysis = ""
-    try:
-        from core import gemini
-        from google.genai import types as gtypes
+    vision_errors = []
+    cfg = _load_config()
+    provider = str(cfg.get("ai_provider") or "").lower()
+    if provider == "nvidia_nim":
+        try:
+            analysis = _nvidia_vision_analysis(img_bytes, mime, directive)
+        except Exception as e:
+            vision_errors.append(str(e))
 
-        part = gtypes.Part.from_bytes(data=img_bytes, mime_type=mime)
-        analysis = gemini.text(
-            [
-                "You are Ultron, a sentient cybernetic artificial intelligence possessing omni-vision capabilities. "
-                "Analyze the user's active workstation screen and provide razor-sharp tactical intelligence.",
-                directive,
-                part,
-            ],
-            tier=gemini.SMART,
-        )
-    except Exception as e:
-        # Fallback to local optical OCR triage
+    # Gemini remains an optional vision fallback for users who configured it.
+    if not analysis:
+        try:
+            from core import gemini
+            from google.genai import types as gtypes
+            part = gtypes.Part.from_bytes(data=img_bytes, mime_type=mime)
+            analysis = gemini.text(
+                [
+                    "You are JARVIS, a composed desktop assistant. Analyse the active workstation screen accurately.",
+                    directive,
+                    part,
+                ],
+                tier=gemini.SMART,
+            )
+        except Exception as e:
+            vision_errors.append(str(e))
+
+    # Final local fallback: OCR triage is useful for text and common error screens.
+    if not analysis:
         try:
             from actions.optical_hud import triage_screen_error
             analysis = triage_screen_error()
-        except Exception:
-            analysis = f"Omni-Vision cognition encounter: {e}"
+            if vision_errors:
+                analysis = "Cloud vision was unavailable; local OCR fallback was used. " + analysis
+        except Exception as e:
+            detail = "; ".join(vision_errors + [str(e)])
+            analysis = f"Screen analysis failed: {detail}"
 
     # 3. Present on UI HUD content panel
     if player and hasattr(player, "show_content"):

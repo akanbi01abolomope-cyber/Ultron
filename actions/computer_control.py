@@ -310,49 +310,107 @@ def _focus_window(title: str) -> str:
 
     return f"focus_window: unknown OS '{os_name}'"
 
+def _browser_type(params: dict) -> str:
+    """Type into the real, foreground desktop browser using OS input.
+
+    target='address_bar' focuses Ctrl+L. For a webpage field, pass x/y or
+    a visual description; otherwise the currently focused field is used.
+    This deliberately controls the user's visible browser, not a hidden
+    Playwright context or a separate automation profile.
+    """
+    _require_pyautogui()
+    browser = str(params.get("browser") or "").strip()
+    if browser:
+        focused = _focus_window(browser)
+        if focused.startswith("focus_window") or focused.startswith("Could not"):
+            return f"Could not focus {browser}: {focused}"
+
+    target = str(params.get("target") or "focused").strip().lower()
+    description = str(params.get("description") or "").strip()
+    x, y = params.get("x"), params.get("y")
+
+    if target in ("address_bar", "address bar", "url", "omnibox"):
+        pyautogui.hotkey("ctrl", "l")
+        time.sleep(0.12)
+    elif x is not None and y is not None:
+        _click(int(x), int(y))
+        time.sleep(0.12)
+    elif description:
+        coords = _screen_find(description)
+        if not coords:
+            return f"Could not locate webpage field: {description}"
+        _click(x=coords[0], y=coords[1])
+        time.sleep(0.12)
+    elif target != "focused":
+        return "Unknown browser typing target. Use focused, address_bar, coordinates, or description."
+
+    text = str(params.get("text") or "")
+    if not text:
+        return "No text supplied; nothing was typed."
+
+    if _PYPERCLIP:
+        pyperclip.copy(text)
+        pyautogui.hotkey("ctrl", "v")
+    else:
+        # PyAutoGUI typewrite is ASCII-only; fail clearly rather than silently
+        # corrupting non-ASCII input.
+        try:
+            text.encode("ascii")
+        except UnicodeEncodeError:
+            return "Clipboard support is required for non-ASCII text (install pyperclip)."
+        pyautogui.write(text, interval=0.015)
+
+    if params.get("submit"):
+        pyautogui.press("enter")
+    return f"Typed {len(text)} characters into the visible browser ({target})."
+
+
 def _screen_find(description: str) -> tuple[int, int] | None:
-    api_key = _get_api_key()
-    if not api_key:
-        print("[ComputerControl] ⚠️ No API key for screen_find")
-        return None
-
     try:
-        from google import genai
-        from google.genai import types as gtypes
-
         _require_pyautogui()
-        w, h  = pyautogui.size()
-        img   = pyautogui.screenshot()
-        buf   = io.BytesIO()
+        w, h = pyautogui.size()
+        img = pyautogui.screenshot()
+        buf = io.BytesIO()
         img.save(buf, format="PNG")
         image_bytes = buf.getvalue()
-
         prompt = (
             f"This is a screenshot of a {w}×{h} pixel screen. "
             f"Locate the UI element described as: '{description}'. "
-            f"Reply with ONLY the center coordinates as: x,y "
-            f"If the element is not visible, reply: NOT_FOUND"
+            "Reply with ONLY its centre coordinates as x,y. "
+            "If the element is not visible, reply exactly: NOT_FOUND. "
+            "Do not guess coordinates."
         )
 
-        from core import gemini
-        response = gemini.call(
-            [gtypes.Part.from_bytes(data=image_bytes, mime_type="image/png"), prompt],
-            tier=gemini.FAST, timeout_ms=20_000,
-        )
-        if response is None:
-            return None
+        cfg = _load_config()
+        provider = str(cfg.get("ai_provider") or "").lower()
+        if provider == "nvidia_nim":
+            from actions.screen_processor import _nvidia_vision_analysis
+            answer = _nvidia_vision_analysis(image_bytes, "image/png", prompt)
+        else:
+            api_key = _get_api_key()
+            if not api_key:
+                print("[ComputerControl] No configured vision API key for screen_find")
+                return None
+            from google.genai import types as gtypes
+            from core import gemini
+            response = gemini.call(
+                [gtypes.Part.from_bytes(data=image_bytes, mime_type="image/png"), prompt],
+                tier=gemini.FAST, timeout_ms=20_000,
+            )
+            if response is None:
+                return None
+            answer = (response.text or "").strip()
 
-        text = (response.text or "").strip()
-        if "NOT_FOUND" in text.upper():
+        if "NOT_FOUND" in answer.upper():
             return None
-
-        match = re.search(r"(\d+)\s*,\s*(\d+)", text)
+        match = re.search(r"(\d+)\s*,\s*(\d+)", answer)
         if match:
-            return int(match.group(1)), int(match.group(2))
-
+            x, y = int(match.group(1)), int(match.group(2))
+            if 0 <= x < w and 0 <= y < h:
+                return x, y
+            print(f"[ComputerControl] screen_find returned out-of-bounds coordinates: {x},{y}")
     except Exception as e:
         print(f"[ComputerControl] ⚠️ screen_find failed: {e}")
-
     return None
 
 def computer_control(
@@ -418,6 +476,9 @@ def computer_control(
 
         if action == "type":
             return _type(params.get("text", ""))
+
+        if action == "browser_type":
+            return _browser_type(params)
 
         if action == "smart_type":
             return _smart_type(
@@ -522,11 +583,23 @@ TOOL = {
         "properties": {
             "action": {
                 "type": "STRING",
-                "description": "type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data"
+                "description": "type | smart_type | browser_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data"
             },
             "text": {
                 "type": "STRING",
                 "description": "Text to type or paste"
+            },
+            "target": {
+                "type": "STRING",
+                "description": "browser_type target: focused | address_bar"
+            },
+            "browser": {
+                "type": "STRING",
+                "description": "Optional visible browser window title fragment, e.g. Chrome, Edge, Firefox"
+            },
+            "submit": {
+                "type": "BOOLEAN",
+                "description": "Press Enter after typing when true"
             },
             "x": {
                 "type": "INTEGER",

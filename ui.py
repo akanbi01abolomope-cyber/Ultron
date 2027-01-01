@@ -83,16 +83,41 @@ API_FILE   = CONFIG_DIR / "api_keys.json"
 
 
 def _read_full_config() -> dict:
-    """Read api_keys.json config dict. Returns {} on any error."""
+    """Read config and migrate the former Ultron defaults to the JARVIS profile once."""
     try:
-        return json.loads(API_FILE.read_text(encoding="utf-8"))
+        data = json.loads(API_FILE.read_text(encoding="utf-8"))
+        changed = False
+        if data.get("assistant_name") in (None, "", "Ultron"):
+            data["assistant_name"] = "JARVIS"
+            changed = True
+        if data.get("voice_name") in (None, "", "Ultron", "Charon", "charon"):
+            data["voice_name"] = "JARVIS"
+            data["ultron_voice_warp"] = False
+            data["voice_rate"] = "+0%"
+            data["voice_pitch"] = "+0Hz"
+            changed = True
+        if str(data.get("ui_color") or "").lower() in ("#ff0008", "#ff1f43", ""):
+            data["ui_color"] = "#25d7f5"
+            changed = True
+        if not data.get("ai_provider"):
+            data["ai_provider"] = "nvidia_nim"
+            changed = True
+        if data.get("ai_provider") == "nvidia_nim" and not data.get("ai_model"):
+            data["ai_model"] = "nvidia/nemotron-3-ultra-550b-a55b"
+            changed = True
+        if data.get("ai_provider") == "nvidia_nim" and not data.get("vision_model"):
+            data["vision_model"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+            changed = True
+        if changed:
+            API_FILE.write_text(json.dumps(data, indent=4), encoding="utf-8")
+        return data
     except Exception:
         return {}
 
 
 # Single source of truth for the release name — the window title, the header
 # badge and the readme must never disagree again.
-APP_VERSION  = "ULTRON"
+APP_VERSION  = "JARVIS"
 APP_PROTOCOL = APP_VERSION.split()[-1]
 
 _DEFAULT_W, _DEFAULT_H = 980, 700
@@ -104,27 +129,27 @@ _OS = platform.system()  # "Windows" | "Darwin" | "Linux"
 
 
 class C:
-    BG        = "#07080c"
-    PANEL     = "#0d0f15"
-    PANEL2    = "#12151f"
-    BORDER    = "#251218"
-    BORDER_B  = "#451922"
-    BORDER_A  = "#731c2b"
-    PRI       = "#ff1f43"
-    PRI_DIM   = "#991328"
-    PRI_GHO   = "#240409"
-    ACC       = "#ff5533"
-    ACC2      = "#ffaa22"
-    GREEN     = "#00ff88"
-    GREEN_D   = "#00aa55"
-    RED       = "#ff1f43"
-    MUTED_C   = "#7a3845"
-    TEXT      = "#f0f4fc"
-    TEXT_DIM  = "#6b778d"
-    TEXT_MED  = "#9aa8c0"
+    BG        = "#050b14"
+    PANEL     = "#081421"
+    PANEL2    = "#0d1d2c"
+    BORDER    = "#123247"
+    BORDER_B  = "#18506b"
+    BORDER_A  = "#217b9b"
+    PRI       = "#25d7f5"
+    PRI_DIM   = "#1686a3"
+    PRI_GHO   = "#062a3b"
+    ACC       = "#5ce1ff"
+    ACC2      = "#d8b56d"
+    GREEN     = "#00e6a8"
+    GREEN_D   = "#009d79"
+    RED       = "#ff5364"
+    MUTED_C   = "#547b91"
+    TEXT      = "#eaf7ff"
+    TEXT_DIM  = "#718b9e"
+    TEXT_MED  = "#a4bdcc"
     WHITE     = "#ffffff"
-    DARK      = "#08090d"
-    BAR_BG    = "#131620"
+    DARK      = "#030811"
+    BAR_BG    = "#0b1926"
 
 
 # Keys tied to the accent colour — status colours (ACC, GREEN, RED…) stay fixed
@@ -413,7 +438,7 @@ class _SysMetrics:
 _metrics = _SysMetrics()
 
 class HudCanvas(QWidget):
-    def __init__(self, face_path: str, assistant_name: str = "ULTRON", parent=None):
+    def __init__(self, face_path: str, assistant_name: str = "JARVIS", parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setMouseTracking(True)
@@ -425,7 +450,7 @@ class HudCanvas(QWidget):
         self.state    = "INITIALISING"
         self._assistant_name = assistant_name
 
-        # The Ultron cybernetic avatar that fills the HUD. Falls back to HoloAvatar
+        # The JARVIS cybernetic avatar that fills the HUD. Falls back to HoloAvatar
         # or the glowing reactor core if unavailable.
         self._avatar = None
         if UltronAvatar is not None:
@@ -489,7 +514,7 @@ class HudCanvas(QWidget):
         self._tmr.start(16)
 
     def set_active_task(self, task_name: str, label: str = "", details: str = "") -> None:
-        """Activate specialized Marvel/Ultron procedural task animation."""
+        """Activate specialized Marvel/JARVIS procedural task animation."""
         if self._task_animator is not None:
             self._task_animator.set_task(task_name, label, details)
         self.update()
@@ -1006,7 +1031,7 @@ class HudCanvas(QWidget):
         p.drawText(QRectF(0, sy, W, 26), Qt.AlignmentFlag.AlignCenter, txt)
 
         # waveform — reacts to the real audio level (mic while listening,
-        # Ultron's own voice while speaking). Falls back to a gentle idle
+        # JARVIS's own voice while speaking). Falls back to a gentle idle
         # ripple when there's no sound. _amp_disp is the smoothed 0–1 level.
         wy = sy + 30
         N, bw = 36, 8
@@ -1128,7 +1153,7 @@ class LogWidget(QTextEdit):
         self._text    = ""
         self._pos     = 0
         self._tag     = "sys"
-        self._ai_name_lc = "ultron"   # updated when assistant name changes
+        self._ai_name_lc = "jarvis"   # updated when assistant name changes
         self._tmr = QTimer(self)
         self._tmr.timeout.connect(self._step)
         self._sig.connect(self._enqueue)
@@ -1536,13 +1561,15 @@ PROVIDER_INFO = {
     "nvidia_nim": {
         "name": "NVIDIA NIM",
         "models": [
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
             "meta/llama-3.3-70b-instruct",
             "deepseek-ai/deepseek-r1",
             "meta/llama-3.1-405b-instruct",
             "nvidia/nemotron-4-340b-instruct",
             "mistralai/mistral-large-2-instruct",
         ],
-        "default_model": "meta/llama-3.3-70b-instruct",
+        "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "key_label": "NVIDIA NIM API KEY",
         "key_placeholder": "nvapi-...",
         "has_url": True,
@@ -1659,7 +1686,7 @@ class SetupOverlay(QWidget):
             return w
 
         layout.addWidget(_lbl("◈  INITIALISATION REQUIRED", 12, True))
-        layout.addWidget(_lbl("Configure Ultron AI before startup.", 8, color=C.PRI_DIM))
+        layout.addWidget(_lbl("Configure JARVIS AI before startup.", 8, color=C.PRI_DIM))
         layout.addSpacing(3)
 
         sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
@@ -1698,7 +1725,7 @@ class SetupOverlay(QWidget):
         for p_key, p_info in PROVIDER_INFO.items():
             self._provider_combo.addItem(p_info["name"], p_key)
 
-        saved_prov = cfg.get("ai_provider", "gemini").lower()
+        saved_prov = cfg.get("ai_provider", "nvidia_nim").lower()
         idx = self._provider_combo.findData(saved_prov)
         if idx >= 0:
             self._provider_combo.setCurrentIndex(idx)
@@ -1772,7 +1799,7 @@ class SetupOverlay(QWidget):
         layout.addSpacing(8)
 
         # ── 5. Submit Button ─────────────────────────
-        init_btn = QPushButton("▸  INITIALISE ULTRON")
+        init_btn = QPushButton("▸  INITIALISE JARVIS")
         init_btn.setFont(QFont("Courier New", 10, QFont.Weight.Bold))
         init_btn.setFixedHeight(34)
         init_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -1874,7 +1901,7 @@ class SetupOverlay(QWidget):
             "api_key": key,
             "base_url": url,
             "os_system": self._sel_os,
-            "assistant_name": "Ultron",
+            "assistant_name": "JARVIS",
         }
         self.done.emit(res)
 
@@ -1979,7 +2006,7 @@ class CustomizeOverlay(QWidget):
     saved = pyqtSignal(str, str, str, str)   # assistant_name, user_name, ui_color, voice
     _OW, _OH = 460, 660
 
-    def __init__(self, assistant_name="Ultron", user_name="",
+    def __init__(self, assistant_name="JARVIS", user_name="",
                  ui_color=DEFAULT_UI_COLOR, voice="", parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
@@ -2088,10 +2115,10 @@ class CustomizeOverlay(QWidget):
         lay.addLayout(rate_row)
         self._refresh_rate_btns()
 
-        # ── MCU Ultron Movie Voice Warp ──────────────────────────────────────
+        # ── Legacy Voice Processing ──────────────────────────────────────
         lay.addSpacing(3)
         warp_row = QHBoxLayout(); warp_row.setSpacing(6)
-        warp_row.addWidget(_lbl("MCU ULTRON VOICE WARP", 8, color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft))
+        warp_row.addWidget(_lbl("LEGACY VOICE PROCESSING", 8, color=C.TEXT_DIM, align=Qt.AlignmentFlag.AlignLeft))
         warp_row.addStretch()
 
         from memory.config_manager import get_ultron_voice_warp, save_ultron_voice_warp
@@ -2255,9 +2282,9 @@ class CustomizeOverlay(QWidget):
         def _speak_preview():
             try:
                 p = create_tts_player({"tts_engine": "edgetts", "tts_voice": voice_code, "tts_rate": rate})
-                p.speak(f"Ultron voice synthesis online. Profile {self._sel_voice} calibrated.")
+                p.speak(f"JARVIS voice synthesis online. Profile {self._sel_voice} calibrated.")
             except Exception as e:
-                print(f"[Ultron Voice Preview] Error: {e}")
+                print(f"[JARVIS Voice Preview] Error: {e}")
         threading.Thread(target=_speak_preview, daemon=True).start()
 
     # ── colour flow ──────────────────────────────────────────────────────────
@@ -2299,7 +2326,7 @@ class CustomizeOverlay(QWidget):
         self.hide()
 
     def _save(self):
-        name = self._name_input.text().strip() or "Ultron"
+        name = self._name_input.text().strip() or "JARVIS"
         user = self._user_input.text().strip()
         from memory.config_manager import save_voice_rate
         save_voice_rate(getattr(self, "_sel_rate", "+15%"))
@@ -2686,7 +2713,7 @@ class TelegramOverlay(_HudOverlay):
         lay.addWidget(hdr)
 
         desc = QLabel(
-            "Command Ultron from your phone via your own Telegram Bot. "
+            "Command JARVIS from your phone via your own Telegram Bot. "
             "Send natural language directives, receive live screenshots, and trigger security protocols from anywhere."
         )
         desc.setWordWrap(True)
@@ -2844,7 +2871,7 @@ class TelegramOverlay(_HudOverlay):
             self._status_lbl.setText("⚠ Pair with phone first or enter Chat ID")
             self._status_lbl.setStyleSheet(f"color: {C.ACC};")
             return
-        ok = send_telegram_alert("🤖 Ultron Telemetry Link: Test ping acknowledged. Workstation is operational, Boss.")
+        ok = send_telegram_alert("🤖 JARVIS Telemetry Link: Test ping acknowledged. Workstation is operational, Boss.")
         if ok:
             self._status_lbl.setText("✔ Ping delivered to Telegram!")
             self._status_lbl.setStyleSheet(f"color: {C.GREEN};")
@@ -3428,7 +3455,7 @@ class RemoteKeyOverlay(QWidget):
             w.setWordWrap(True)
             return w
 
-        lay.addWidget(_lbl("◈  ULTRON // NEURAL UPLINK  ◈", 11, True, color=C.PRI))
+        lay.addWidget(_lbl("◈  JARVIS // NEURAL UPLINK  ◈", 11, True, color=C.PRI))
         lay.addWidget(_lbl("MOBILE WORKSTATION SYNCHRONIZATION", 7, False, color=C.TEXT_DIM))
         sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine)
         sep.setStyleSheet(f"color: {C.BORDER}; margin: 1px 0;")
@@ -3585,7 +3612,7 @@ class RemoteKeyOverlay(QWidget):
         self._qr_label.setStyleSheet(
             "color: #00ff88; background: #001a0d; border-radius: 10px;"
         )
-        self._timer_lbl.setText("DEVICE UPLINK ACTIVE — ULTRON READY")
+        self._timer_lbl.setText("DEVICE UPLINK ACTIVE — JARVIS READY")
         self._timer_lbl.setStyleSheet(f"color: {C.GREEN}; background: transparent;")
 
     def _refresh_key(self):
@@ -3650,7 +3677,7 @@ class MainWindow(QMainWindow):
 
         # Load customization from config
         _cfg = _read_full_config()
-        self._assistant_name: str = (_cfg.get("assistant_name") or "Ultron").strip()
+        self._assistant_name: str = (_cfg.get("assistant_name") or "JARVIS").strip()
         _display = self._assistant_name.upper()
 
         # Apply the saved UI colour BEFORE panels/stylesheets are built
@@ -4669,7 +4696,7 @@ class MainWindow(QMainWindow):
         self._voice_hdr_btn.setFixedHeight(28)
         self._voice_hdr_btn.setFont(QFont("Courier New", 8, QFont.Weight.Bold))
         self._voice_hdr_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._voice_hdr_btn.setToolTip("Voice Settings — choose Ultron voice profile & speed")
+        self._voice_hdr_btn.setToolTip("Voice Settings — choose JARVIS voice profile & speed")
         self._voice_hdr_btn.setStyleSheet(f"""
             QPushButton {{
                 background: {C.PANEL}; color: {C.PRI};
@@ -4691,7 +4718,7 @@ class MainWindow(QMainWindow):
         self._title_lbl.setStyleSheet(f"color: {C.PRI}; background: transparent; letter-spacing: 5px;")
         mid.addWidget(self._title_lbl)
         _sub_text = ("PEACE IN OUR TIME // AUTONOMOUS AI SYSTEM"
-                     if _disp in ("ULTRON", "U.L.T.R.O.N")
+                     if _disp in ("JARVIS", "U.L.T.R.O.N")
                      else "AUTONOMOUS TACTICAL AI")
         self._sub_lbl = QLabel(_sub_text)
         self._sub_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -5116,7 +5143,7 @@ class MainWindow(QMainWindow):
     def _build_input_row(self) -> QHBoxLayout:
         row = QHBoxLayout(); row.setSpacing(6)
         self._input = QLineEdit()
-        self._input.setPlaceholderText("Command Ultron or ask anything…")
+        self._input.setPlaceholderText("Command JARVIS or ask anything…")
         self._input.setFont(QFont("Segoe UI", 9))
         self._input.setFixedHeight(32)
         self._input.setStyleSheet(f"""
@@ -6069,11 +6096,11 @@ class MainWindow(QMainWindow):
     def _apply_name_update(self, name: str, user_name: str, ui_color: str = "",
                            voice: str = ""):
         """Update all name/theme-dependent UI elements and persist to config."""
-        self._assistant_name = name.strip() or "Ultron"
+        self._assistant_name = name.strip() or "JARVIS"
         display = self._assistant_name.upper()
         self.setWindowTitle(f"{display} — {APP_VERSION}")
         self._title_lbl.setText(display)
-        if display == "ULTRON":
+        if display in ("ULTRON", "U.L.T.R.O.N"):
             self._sub_lbl.setText("Artificial Intelligence Operating System")
         elif display in ("JARVIS", "J.A.R.V.I.S"):
             self._sub_lbl.setText("Just A Rather Very Intelligent System")
@@ -6350,7 +6377,7 @@ class MainWindow(QMainWindow):
         current["ai_provider"] = provider
         current["ai_model"] = model
         current["os_system"] = os_name
-        current["assistant_name"] = current.get("assistant_name") or "Ultron"
+        current["assistant_name"] = current.get("assistant_name") or "JARVIS"
 
         if provider == "gemini":
             current["gemini_api_key"] = key
@@ -6386,7 +6413,7 @@ class MainWindow(QMainWindow):
             self._overlay.hide()
             self._overlay = None
         self._apply_state("LISTENING")
-        self._assistant_name = current.get("assistant_name", "Ultron") or "Ultron"
+        self._assistant_name = current.get("assistant_name", "JARVIS") or "JARVIS"
         self._log.append_log(f"SYS: Initialised. Provider={provider.upper()} ({model}). OS={os_name.upper()}. {self._assistant_name} online.")
         if getattr(self, "on_ai_provider_change", None):
             self.on_ai_provider_change()
@@ -6576,7 +6603,7 @@ class JarvisUI:
         self._win._state_sig.emit(state)
 
     def set_active_task(self, task_name: str, label: str = "", details: str = "") -> None:
-        """Thread-safe: activate specialized Marvel/Ultron procedural task animation."""
+        """Thread-safe: activate specialized Marvel/JARVIS procedural task animation."""
         try:
             self._win._task_sig.emit(task_name, label, details)
         except Exception:

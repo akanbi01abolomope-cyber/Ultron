@@ -90,9 +90,11 @@ def _read_full_config() -> dict:
         if data.get("assistant_name") in (None, "", "Ultron"):
             data["assistant_name"] = "JARVIS"
             changed = True
-        if data.get("voice_name") in (None, "", "Ultron"):
+        if data.get("voice_name") in (None, "", "Ultron", "Charon", "charon"):
             data["voice_name"] = "JARVIS"
             data["ultron_voice_warp"] = False
+            data["voice_rate"] = "+0%"
+            data["voice_pitch"] = "+0Hz"
             changed = True
         if str(data.get("ui_color") or "").lower() in ("#ff0008", "#ff1f43", ""):
             data["ui_color"] = "#25d7f5"

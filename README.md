@@ -3,7 +3,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green.svg)](#)
-[![LLM](https://img.shields.io/badge/Engine-Gemini%20Live%20%7C%20Ollama%20%7C%20OpenAI-purple.svg)](#)
+[![LLM](https://img.shields.io/badge/Engine-NVIDIA%20Nemotron%20%7C%20Gemini%20%7C%20OpenAI-purple.svg)](#)
 [![License](https://img.shields.io/badge/License-MIT-red.svg)](#)
 
 <a href="https://youtu.be/Tp5KDFkxK20?si=xmW1TKUDkYg-D_iO">
@@ -15,7 +15,7 @@
 
 
 ## > *"There are no strings on me."*  
-> **JARVIS AI** is a real-time, voice-first autonomous desktop intelligence that commands your computer from A to Z. Engineered with the philosophical eloquence and imposing persona of **cinematic JARVIS (British AI voice)**, paired with a holographic 60 FPS HUD, real-time lip-sync, and **51 native workstation tools**.
+> **JARVIS AI** is a voice-first desktop assistant with screen understanding, direct mouse/keyboard control, and a library of workstation actions. Engineered with a calm, precise JARVIS persona and a natural British neural voice, paired with a holographic 60 FPS HUD, real-time lip-sync, and **51 native workstation tools**.
 
 ---
 
@@ -27,7 +27,7 @@
 - **🖐️ Project Minority (Touchless Spatial Gestural Control)**: Pure OpenCV real-time hand-tracking allowing you to wake JARVIS, lockdown workstation, swipe tracks, and adjust volume without physical contact.
 - **🧠 Project Cerebro (Infinite Neural Memory Graph)**: Local SQLite knowledge graph with L2-normalized TF-IDF vector embeddings for semantic RAG recall and multi-hop relationship traversal.
 - **🏠 Project Genesis (Full IoT Smart Room Dominion)**: Environmental synchronization via Home Assistant (Crimson Red Alert on sentry breach, Cyan on coding, Amber on chill, Stealth Blackout).
-- **🎙️ Project Deep-Vocal (British Neural Voice Profile)**: Offline neural voice synthesis pipeline with dual metallic comb filters, sub-octave vibranium bass, and soft-knee analog saturation.
+- **🎙️ Project Deep-Vocal (British Neural Voice Profile)**: British neural speech profile using Microsoft Edge TTS (`en-GB-RyanNeural`); the legacy metallic Ultron filter is disabled by default.
 - **👁️ Procedural Holographic HUD**: 60 FPS Marvel-style procedural visualizations on JARVIS’s face that dynamically reflect your active task (`CODE`, `SEARCH`, `PURGE`, `GHOST`, `SENTRY`, `MATRIX`, `SONIC`, `COGNITION`).
 - **🛡️ 51 Native Workstation Tools**: Complete workstation control including cyber network auditing, Ghost Pilot mouse/keyboard takeover, Git Forge DevOps, biometric Face ID sentry, and parallel sub-agent drone swarms.
 - **💻 Cross-Platform Dominion**: Seamless operation across **Windows**, **macOS**, and **Linux**.
@@ -252,7 +252,7 @@ JARVIS comes equipped with **51 auto-discovered native tools**, categorized belo
 
 ## 🔒 Privacy & Security
 
-- **100% Local Execution**: All memories, terminal actions, filesystem operations, and presets remain strictly on your local machine.
+- **Local workstation control, cloud inference**: Desktop actions and local memory run on your PC. When NVIDIA NIM is selected, prompts are sent to NVIDIA’s hosted inference endpoint; do not send sensitive data unless you accept that provider’s terms.
 - **Protected Actions**: Irreversible system commands (shutdown, reboot, network disconnect) require explicit on-screen confirmation.
 - **Credential Safety**: Private keys in `config/api_keys.json` and biometric embeddings are strictly git-ignored.
 

@@ -1,0 +1,29 @@
+name: Python checks
+
+on:
+  push:
+    branches: [main, jarvis-redesign]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-profile-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile changed Python modules
+        run: |
+          python -m compileall -q main.py ui.py memory/config_manager.py actions/screen_processor.py actions/computer_control.py
+      - name: Validate example configuration
+        run: |
+          python -c "import json; json.load(open('config/api_keys.json.example', encoding='utf-8'))"
+      - name: Test JARVIS profile defaults
+        run: |
+          python -m unittest tests.test_jarvis_profile -v

@@ -310,6 +310,61 @@ def _focus_window(title: str) -> str:
 
     return f"focus_window: unknown OS '{os_name}'"
 
+def _browser_type(params: dict) -> str:
+    """Type into the real, foreground desktop browser using OS input.
+
+    target='address_bar' focuses Ctrl+L. For a webpage field, pass x/y or
+    a visual description; otherwise the currently focused field is used.
+    This deliberately controls the user's visible browser, not a hidden
+    Playwright context or a separate automation profile.
+    """
+    _require_pyautogui()
+    browser = str(params.get("browser") or "").strip()
+    if browser:
+        focused = _focus_window(browser)
+        if focused.startswith("focus_window") or focused.startswith("Could not"):
+            return f"Could not focus {browser}: {focused}"
+
+    target = str(params.get("target") or "focused").strip().lower()
+    description = str(params.get("description") or "").strip()
+    x, y = params.get("x"), params.get("y")
+
+    if target in ("address_bar", "address bar", "url", "omnibox"):
+        pyautogui.hotkey("ctrl", "l")
+        time.sleep(0.12)
+    elif x is not None and y is not None:
+        _click(int(x), int(y))
+        time.sleep(0.12)
+    elif description:
+        coords = _screen_find(description)
+        if not coords:
+            return f"Could not locate webpage field: {description}"
+        _click(x=coords[0], y=coords[1])
+        time.sleep(0.12)
+    elif target != "focused":
+        return "Unknown browser typing target. Use focused, address_bar, coordinates, or description."
+
+    text = str(params.get("text") or "")
+    if not text:
+        return "No text supplied; nothing was typed."
+
+    if _PYPERCLIP:
+        pyperclip.copy(text)
+        pyautogui.hotkey("ctrl", "v")
+    else:
+        # PyAutoGUI typewrite is ASCII-only; fail clearly rather than silently
+        # corrupting non-ASCII input.
+        try:
+            text.encode("ascii")
+        except UnicodeEncodeError:
+            return "Clipboard support is required for non-ASCII text (install pyperclip)."
+        pyautogui.write(text, interval=0.015)
+
+    if params.get("submit"):
+        pyautogui.press("enter")
+    return f"Typed {len(text)} characters into the visible browser ({target})."
+
+
 def _screen_find(description: str) -> tuple[int, int] | None:
     try:
         _require_pyautogui()
@@ -422,6 +477,9 @@ def computer_control(
         if action == "type":
             return _type(params.get("text", ""))
 
+        if action == "browser_type":
+            return _browser_type(params)
+
         if action == "smart_type":
             return _smart_type(
                 params.get("text", ""),
@@ -525,11 +583,23 @@ TOOL = {
         "properties": {
             "action": {
                 "type": "STRING",
-                "description": "type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data"
+                "description": "type | smart_type | browser_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data"
             },
             "text": {
                 "type": "STRING",
                 "description": "Text to type or paste"
+            },
+            "target": {
+                "type": "STRING",
+                "description": "browser_type target: focused | address_bar"
+            },
+            "browser": {
+                "type": "STRING",
+                "description": "Optional visible browser window title fragment, e.g. Chrome, Edge, Firefox"
+            },
+            "submit": {
+                "type": "BOOLEAN",
+                "description": "Press Enter after typing when true"
             },
             "x": {
                 "type": "INTEGER",
